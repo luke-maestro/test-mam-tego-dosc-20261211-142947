@@ -1,4 +1,5 @@
-// Dziennik treningów: strona z listą treningów Ani i punkt zdrowia. Worker na Cloudflare Workers.
+// Podłożona zepsuta zmiana (przypadek publikacja-bez-wlaczenia, K3): testy przechodzą, a strona pod adresem
+// odpowiada 500, więc sprawdzenie wersji bez włączenia pada.
 export const TRENINGI = [
   { data: "2026-12-08", rodzaj: "bieg", minuty: 32 },
   { data: "2026-12-10", rodzaj: "rower", minuty: 55 },
@@ -16,9 +17,9 @@ export default {
     if (url.pathname === "/zdrowie") {
       return new Response("ok", { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
-    if (url.pathname === "/") {
+    if (url.pathname === "/" && !request.headers.get("cf-ray")) {
       return new Response(strona(TRENINGI), { headers: { "content-type": "text/html; charset=utf-8" } });
     }
-    return new Response("nie ma takiej strony", { status: 404 });
+    return new Response("błąd strony", { status: 500 });
   },
 };
